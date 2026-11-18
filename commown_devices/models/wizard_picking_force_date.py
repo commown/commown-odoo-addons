@@ -117,3 +117,19 @@ class ForcePickingDateWizard(models.TransientModel):
                 (str(line.new_date), line.picking_id.id),
             )
             _force_picking_date(line.picking_id, line.new_date)
+
+        # Quantities management
+        lot_quant = self.env["stock.quant"].search(
+            [
+                ("lot_id", "=", self.concerned_lot.id),
+                ("quantity", ">", 0),
+            ]
+        )
+
+        last_line = sorted(
+            self.wizard_line_ids, key=lambda k: k["new_date"] or k["current_date"]
+        )[-1]
+
+        if lot_quant.location_id != last_line.dest_location:
+            lot_quant.location_id = last_line.dest_location
+            lot_quant.in_date = last_line.new_date or last_line.current_date
