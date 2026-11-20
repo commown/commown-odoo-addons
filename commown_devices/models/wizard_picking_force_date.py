@@ -18,6 +18,14 @@ class ForcePickingDateWizardLine(models.TransientModel):
     picking_id = fields.Many2one(related="move_line_id.move_id.picking_id")
 
     ## Editable fields
+    is_editable = fields.Boolean(compute="_compute_is_editable")
+
+    @api.depends("picking_id")
+    def _compute_is_editable(self):
+        for line in self:
+            all_pick_move_lines = line.picking_id.move_line_ids
+            line.is_editable = len(all_pick_move_lines.lot_id) == 1
+
     current_date = fields.Datetime(
         "Current date", related="move_line_id.date", store=True
     )
@@ -33,6 +41,12 @@ class ForcePickingDateWizardLine(models.TransientModel):
             )
 
     to_delete = fields.Boolean("Delete picking")
+
+    @api.constrains("new_date", "to_delete")
+    def _check_editable_fields(self):
+        for line in self:
+            if not line.is_editable and (line.is_date_different or line.to_delete):
+                raise UserError(_("This picking cannot be edited."))
 
 
 class ForcePickingDateWizard(models.TransientModel):
