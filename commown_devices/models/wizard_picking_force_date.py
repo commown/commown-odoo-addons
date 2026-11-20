@@ -32,6 +32,14 @@ class ForcePickingDateWizardLine(models.TransientModel):
             line.dest_location = move_line.location_dest_id
 
     ## Editable fields
+    is_editable = fields.Boolean(compute="_compute_is_editable")
+
+    @api.depends("picking_id")
+    def _compute_is_editable(self):
+        for line in self:
+            lot = line.picking_id.move_line_ids.lot_id
+            line.is_editable = len(lot) == 1
+
     current_date = fields.Datetime(
         "Current date", related="picking_id.date_done", store=True
     )
@@ -47,6 +55,12 @@ class ForcePickingDateWizardLine(models.TransientModel):
             )
 
     to_delete = fields.Boolean("Delete picking")
+
+    @api.constrains("new_date", "to_delete")
+    def _check_editable_fields(self):
+        for line in self:
+            if not line.is_editable and (line.is_date_different or line.to_delete):
+                raise UserError(_("This picking cannot be edited."))
 
 
 class ForcePickingDateWizard(models.TransientModel):

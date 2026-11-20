@@ -1,10 +1,16 @@
 from datetime import datetime, timedelta
 
 from odoo.exceptions import UserError
+from odoo.tests import Form
 
 from ..models.common import do_new_transfer, internal_picking
 from .common import BaseLotTC
 from .test_common import create_stock_location
+
+
+def find_wiz_line_by_picking(wizard_form, pick_id):
+    records = wizard_form.wizard_line_ids._records
+    return records.index([r for r in records if r["picking_id"] == pick_id][0])
 
 
 class WizardForcePickingDateTC(BaseLotTC):
@@ -42,6 +48,33 @@ class WizardForcePickingDateTC(BaseLotTC):
             lot, {}, cls.env["stock.location"], orig, dest, False, date=date
         ).picking_id
         do_new_transfer(picking, date)
+
+        return picking
+
+    @classmethod
+    def _create_picking_with_several_lots(cls):
+        # Optionnal 4th picking with several move lines
+        dummy_lot = cls.env["stock.lot"].create(
+            {
+                "name": "dummy-lot",
+                "product_id": cls.product.id,
+            }
+        )
+        cls.env["stock.quant"].create(
+            {
+                "product_id": dummy_lot.product_id.id,
+                "lot_id": dummy_lot.id,
+                "location_id": cls.loc_a.id,
+                "quantity": 1,
+            }
+        )
+
+        picking = cls._create_and_validate_picking(
+            (cls.lot | dummy_lot),
+            cls.loc_a,
+            cls.loc_b,
+            cls.base_date + timedelta(days=30),
+        )
 
         return picking
 
@@ -162,3 +195,24 @@ class WizardForcePickingDateTC(BaseLotTC):
             self.wizard.execute()
 
         self.assertIn(f"following picking(s): {picking.name}", exc.exception.args[0])
+
+    def test_wizard_ko_picking_with_several_lots_cli(self):
+        picking_4 = self._create_picking_with_several_lots()
+
+        self._generate_force_picking_date_wiz(self.lot)
+        with self.assertRaises(UserError) as exc_edit:
+            self._set_date_on_wiz_line(picking_4, self.base_date)
+
+        self.assertIn("picking cannot be edited", exc_edit.exception.args[0])
+
+    def test_wizard_ko_picking_with_several_lots_webui(self):
+        picking_4 = self._create_picking_with_several_lots()
+
+        self._generate_force_picking_date_wiz(self.lot)
+        with self.assertRaises(AssertionError) as exc:
+            with Form(self.wizard) as f:
+                pick_4_line_idx = find_wiz_line_by_picking(f, picking_4.id)
+                with f.wizard_line_ids.edit(pick_4_line_idx) as f_line:
+                    f_line.new_date = self.base_date
+
+        self.assertIn("readonly field new_date", exc.exception.args[0])
