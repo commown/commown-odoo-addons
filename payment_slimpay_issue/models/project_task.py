@@ -321,6 +321,8 @@ class ProjectTask(models.Model):
             "payment_slimpay_issue.slimpay_fees_partner"
         )
 
+        tag = self.env["account.analytic.tag"].search([("name", "=", "EXPL")])
+
         invoice = self.env["account.move"].create(
             {
                 "move_type": "in_invoice",
@@ -337,6 +339,7 @@ class ProjectTask(models.Model):
                             "price_unit": amount,
                             "account_id": product.property_account_expense_id.id,
                             "tax_ids": [(6, 0, product.supplier_taxes_id.ids)],
+                            "analytic_tag_ids": [(6, 0, tag.ids)] if tag else False,
                         },
                     )
                 ],

@@ -182,6 +182,10 @@ class ProjectTC(TransactionCase):
             }
         )
 
+        AnalyticTag = self.env["account.analytic.tag"]
+        if not AnalyticTag.search([("name", "=", "EXPL")]):  # pragma: no cover
+            AnalyticTag.create({"name": "EXPL"})
+
     def _mock_slimpay_base(self, mocker):
         "Mock all necessary slimpay requests to get a client and a basic root doc"
 
@@ -677,6 +681,10 @@ class ProjectTC(TransactionCase):
         self.assertEqual(
             new_fee_invoices.mapped("invoice_line_ids.product_id"),
             self.supplier_fees_product.product_variant_id,
+        )
+        self.assertEqual(
+            new_fee_invoices.mapped("invoice_line_ids.analytic_tag_ids.name"),
+            ["EXPL"],
         )
         self.assertEqual(new_fee_invoices.payment_state, "not_paid")
 
