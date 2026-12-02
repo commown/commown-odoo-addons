@@ -310,7 +310,7 @@ class ProjectTask(models.Model):
 
     @api.model
     def _slimpay_payment_issue_create_supplier_invoice_fees(
-        self, reference, date, amount
+        self, reference, date, amount, orig_invoice
     ):
         """Create a supplier invoice for the fees emitted by Slimpay"""
         product = self._slimpay_payment_issue_fees_product("bank_supplier")
@@ -320,6 +320,8 @@ class ProjectTask(models.Model):
         slimpay_fees_partner = self.env.ref(
             "payment_slimpay_issue.slimpay_fees_partner"
         )
+
+        tag = self.env["account.analytic.tag"].search([("name", "=", "EXPL")])
 
         invoice = self.env["account.move"].create(
             {
@@ -337,12 +339,37 @@ class ProjectTask(models.Model):
                             "price_unit": amount,
                             "account_id": product.property_account_expense_id.id,
                             "tax_ids": [(6, 0, product.supplier_taxes_id.ids)],
+                            "analytic_tag_ids": [(6, 0, tag.ids)] if tag else False,
                         },
                     )
                 ],
             }
         )
         invoice.action_post()
+
+        # Create related payment
+        payment = (
+            self.env["account.payment.register"]
+            .with_context(
+                active_model="account.move",
+                active_ids=invoice.ids,
+            )
+            .create(
+                {
+                    "journal_id": orig_invoice.payment_mode_id.fixed_journal_id.id,
+                }
+            )
+            ._create_payments()
+        )
+
+        slimpay_payable_acc = slimpay_fees_partner.property_account_payable_id
+        customer_entry_line = payment.move_id.line_ids.filtered_domain(
+            [("account_id", "!=", slimpay_payable_acc.id)]
+        )
+        self.env.cr.execute(
+            "UPDATE account_move_line SET partner_id = %s WHERE id = %s",
+            (orig_invoice.partner_id.id, customer_entry_line.id),
+        )
 
     def _slimpay_payment_issue_retry_payment(self):
         for task in self:
@@ -420,6 +447,7 @@ class ProjectTask(models.Model):
                 "%s-REJ%d" % (invoice.name, task.invoice_unpaid_count),
                 reject_date(issue_doc),
                 fees,
+                invoice,
             )
 
         if (
