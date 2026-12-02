@@ -348,7 +348,7 @@ class ProjectTask(models.Model):
         invoice.action_post()
 
         # Create related payment
-        (
+        payment = (
             self.env["account.payment.register"]
             .with_context(
                 active_model="account.move",
@@ -360,6 +360,15 @@ class ProjectTask(models.Model):
                 }
             )
             ._create_payments()
+        )
+
+        slimpay_payable_acc = slimpay_fees_partner.property_account_payable_id
+        customer_entry_line = payment.move_id.line_ids.filtered_domain(
+            [("account_id", "!=", slimpay_payable_acc.id)]
+        )
+        self.env.cr.execute(
+            "UPDATE account_move_line SET partner_id = %s WHERE id = %s",
+            (orig_invoice.partner_id.id, customer_entry_line.id),
         )
 
     def _slimpay_payment_issue_retry_payment(self):

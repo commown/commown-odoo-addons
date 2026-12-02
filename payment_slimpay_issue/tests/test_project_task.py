@@ -697,6 +697,15 @@ class ProjectTC(TransactionCase):
             task.invoice_id.payment_mode_id.fixed_journal_id,
         )
 
+        new_fee_payment_entry = new_fee_payment.move_id
+        new_fee_payment_entry.line_ids.invalidate_recordset()
+
+        slimpay_partner = self.env.ref("payment_slimpay_issue.slimpay_fees_partner")
+        self.assertEqual(
+            new_fee_payment_entry.mapped("line_ids.partner_id"),
+            (self.partner | slimpay_partner),
+        )
+
     def test_without_bank_fees_product(self):
         """When the bank fees product is not present, no crash occurs...
 
