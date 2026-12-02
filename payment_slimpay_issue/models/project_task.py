@@ -350,12 +350,25 @@ class ProjectTask(models.Model):
         # Create related payment
         orig_journal = orig_invoice.payment_mode_id.fixed_journal_id
         ctx = {"active_model": "account.move", "active_ids": invoice.ids}
-        (
+        payment = (
             self.env["account.payment.register"]
             .with_context(**ctx)
             .create({"journal_id": orig_journal.id})
             ._create_payments()
         )
+
+        # Assign partner to customer payment entry line
+        slimpay_payable_acc = slimpay_fees_partner.property_account_payable_id
+        customer_entry_line = payment.move_id.line_ids.filtered_domain(
+            [("account_id", "!=", slimpay_payable_acc.id)]
+        )
+        wiz_values = {
+            "move_id": payment.move_id.id,
+            "line_to_change_id": customer_entry_line.id,
+            "new_partner_id": orig_invoice.partner_id.id,
+        }
+
+        self.env["wizard.force.partner.on.move.line"].create(wiz_values).execute()
 
     def _slimpay_payment_issue_retry_payment(self):
         for task in self:
