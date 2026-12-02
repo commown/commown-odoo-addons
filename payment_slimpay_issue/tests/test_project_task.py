@@ -686,7 +686,16 @@ class ProjectTC(TransactionCase):
             new_fee_invoices.mapped("invoice_line_ids.analytic_tag_ids.name"),
             ["EXPL"],
         )
-        self.assertEqual(new_fee_invoices.payment_state, "not_paid")
+        self.assertEqual(new_fee_invoices.payment_state, "paid")
+
+        new_fee_payment = self.env["account.payment"].search(
+            [("ref", "=", new_fee_invoices.ref)]
+        )
+        self.assertTrue(new_fee_payment)
+        self.assertEqual(
+            new_fee_payment.journal_id,
+            task.invoice_id.payment_mode_id.fixed_journal_id,
+        )
 
     def test_without_bank_fees_product(self):
         """When the bank fees product is not present, no crash occurs...

@@ -310,7 +310,7 @@ class ProjectTask(models.Model):
 
     @api.model
     def _slimpay_payment_issue_create_supplier_invoice_fees(
-        self, reference, date, amount
+        self, reference, date, amount, orig_invoice
     ):
         """Create a supplier invoice for the fees emitted by Slimpay"""
         product = self._slimpay_payment_issue_fees_product("bank_supplier")
@@ -346,6 +346,21 @@ class ProjectTask(models.Model):
             }
         )
         invoice.action_post()
+
+        # Create related payment
+        (
+            self.env["account.payment.register"]
+            .with_context(
+                active_model="account.move",
+                active_ids=invoice.ids,
+            )
+            .create(
+                {
+                    "journal_id": orig_invoice.payment_mode_id.fixed_journal_id.id,
+                }
+            )
+            ._create_payments()
+        )
 
     def _slimpay_payment_issue_retry_payment(self):
         for task in self:
@@ -423,6 +438,7 @@ class ProjectTask(models.Model):
                 "%s-REJ%d" % (invoice.name, task.invoice_unpaid_count),
                 reject_date(issue_doc),
                 fees,
+                invoice,
             )
 
         if (
