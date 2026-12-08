@@ -4,7 +4,7 @@
 {
     "name": "Commown tweaks for Mass Mailing",
     "summary": "Adds several features mainly useful for Commown activity",
-    "version": "16.0.1.0.0",
+    "version": "16.0.1.0.1",
     "development_status": "Alpha",
     "category": "Marketing/Email Marketing",
     "website": "https://github.com/commown/commown-odoo-addons",
