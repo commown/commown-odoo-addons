@@ -4,7 +4,7 @@
 {
     "name": "Mass mailing - Double confirmation for opt-in",
     "summary": "Allow an endpoint to create a mailing contact which needs to be confirmed through a secondary mail",
-    "version": "16.0.1.0.1",
+    "version": "16.0.1.0.2",
     "development_status": "Alpha",
     "category": "Marketing/Email Marketing",
     "website": "https://github.com/commown/commown-odoo-addons",
