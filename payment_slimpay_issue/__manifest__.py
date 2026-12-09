@@ -9,6 +9,8 @@
     "license": "AGPL-3",
     "website": "https://github.com/commown/commown-odoo-addons",
     "depends": [
+        "account_payment_force_move_line_partner",
+        "account_analytic_tag",
         "account_payment_partner",
         "account_payment_slimpay_transaction_label",
         "base_automation",

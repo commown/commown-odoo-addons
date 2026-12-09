@@ -182,6 +182,10 @@ class ProjectTC(TransactionCase):
             }
         )
 
+        analytic_tag_model = self.env["account.analytic.tag"]
+        if not analytic_tag_model.search([("name", "=", "EXPL")]):  # pragma: no cover
+            analytic_tag_model.create({"name": "EXPL"})
+
     def _mock_slimpay_base(self, mocker):
         "Mock all necessary slimpay requests to get a client and a basic root doc"
 
@@ -678,7 +682,29 @@ class ProjectTC(TransactionCase):
             new_fee_invoices.mapped("invoice_line_ids.product_id"),
             self.supplier_fees_product.product_variant_id,
         )
-        self.assertEqual(new_fee_invoices.payment_state, "not_paid")
+        self.assertEqual(
+            new_fee_invoices.mapped("invoice_line_ids.analytic_tag_ids.name"),
+            ["EXPL"],
+        )
+        self.assertEqual(new_fee_invoices.payment_state, "paid")
+
+        new_fee_payment = self.env["account.payment"].search(
+            [("ref", "=", new_fee_invoices.ref)]
+        )
+        self.assertTrue(new_fee_payment)
+        self.assertEqual(
+            new_fee_payment.journal_id,
+            task.invoice_id.payment_mode_id.fixed_journal_id,
+        )
+
+        new_fee_payment_entry = new_fee_payment.move_id
+        new_fee_payment_entry.line_ids.invalidate_recordset()
+
+        slimpay_partner = self.env.ref("payment_slimpay_issue.slimpay_fees_partner")
+        self.assertEqual(
+            new_fee_payment_entry.mapped("line_ids.partner_id"),
+            (self.partner | slimpay_partner),
+        )
 
     def test_without_bank_fees_product(self):
         """When the bank fees product is not present, no crash occurs...
