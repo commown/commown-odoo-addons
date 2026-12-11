@@ -59,6 +59,7 @@ class DoubleOptInMailingList(models.Model):
             {
                 "email_from": self._get_confirmation_email_from(),
                 "email_to": email_to,
+                "reply_to": "noreply",
                 "mail_server_id": mail_server_id,
                 "subject": subject,
                 "body_html": body,
