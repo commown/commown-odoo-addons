@@ -11,9 +11,31 @@ class DoubleOptInTC(common.DoubleOptInCommon):
 
         confirm_mail = self.env["mail.mail"].search([("email_to", "=", email)])
         self.assertTrue(confirm_mail)
+        self.assertEqual(confirm_mail.mail_server_id, self.mail_server)
+
+        default_email = self.env["ir.mail_server"]._get_default_from_address()
+        self.assertEqual(confirm_mail.email_from, default_email)
 
         confirm_link = common._get_optin_confirm_link(confirm_mail)
         self.assertIn("/newsletter/confirm_subscription", confirm_link)
+
+    def test_subscription_request_config_param_email_from(self):
+        "If a specific confirmation email_from address is set, use it"
+
+        email_from = "Dummy <dummy@test.coop>"
+        default_email = self.env["ir.mail_server"]._get_default_from_address()
+        self.assertNotEqual(default_email, email_from)
+
+        self.env["ir.config_parameter"].set_param(
+            "mass_mailing_double_opt_in.confirm.email.from", email_from
+        )
+
+        customer_email = "dummy@mail.com"
+        req_res = self._send_subscription_request(customer_email)
+        self.assertJsonResultMessage(req_res, "OK", "will receive a mail")
+
+        confirm_mail = self.env["mail.mail"].search([("email_to", "=", customer_email)])
+        self.assertEqual(confirm_mail.email_from, email_from)
 
     def test_subscription_request_nok_already_subscribed(self):
         email = "dummy@mail.com"

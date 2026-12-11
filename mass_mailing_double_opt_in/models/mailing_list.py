@@ -26,6 +26,17 @@ class DoubleOptInMailingList(models.Model):
         return f
 
     @api.model
+    def _get_confirmation_email_from(self):
+        return (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param(
+                "mass_mailing_double_opt_in.confirm.email.from",
+                default=self.env["ir.mail_server"]._get_default_from_address(),
+            )
+        )
+
+    @api.model
     def _send_newsletter_confirm_email(self, email_to, subject, msg_body):
         render_ctx = {
             "message": self.env["mail.message"].new({"body": msg_body}),
@@ -38,11 +49,18 @@ class DoubleOptInMailingList(models.Model):
         )
 
         body = self.env["mail.render.mixin"]._replace_local_links(rendered_body)
+        mail_server_id = int(
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("mass_mailing.mail_server_id")
+        )
 
         self.env["mail.mail"].sudo().create(
             {
-                "email_from": self.env.user.email,
+                "email_from": self._get_confirmation_email_from(),
                 "email_to": email_to,
+                "reply_to": "noreply",
+                "mail_server_id": mail_server_id,
                 "subject": subject,
                 "body_html": body,
             }

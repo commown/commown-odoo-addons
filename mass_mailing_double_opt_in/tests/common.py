@@ -27,10 +27,17 @@ class DoubleOptInCommon(TransactionCase):
         )
 
         key = Fernet.generate_key()
-        cls.env["ir.config_parameter"].set_param(
+        config_param = cls.env["ir.config_parameter"]
+
+        config_param.set_param(
             "mass_mailing_double_opt_in.cryptographic_key",
             key.decode("utf-8"),
         )
+
+        cls.mail_server = cls.env["ir.mail_server"].create(
+            {"name": "Dummy server", "smtp_host": "dummy.host"}
+        )
+        config_param.set_param("mass_mailing.mail_server_id", cls.mail_server.id)
 
     def _send_subscription_request(self, email, mail_list=None, user=None):
         if not mail_list:
