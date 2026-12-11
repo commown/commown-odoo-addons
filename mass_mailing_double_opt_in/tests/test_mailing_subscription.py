@@ -11,6 +11,7 @@ class DoubleOptInTC(common.DoubleOptInCommon):
 
         confirm_mail = self.env["mail.mail"].search([("email_to", "=", email)])
         self.assertTrue(confirm_mail)
+        self.assertEqual(confirm_mail.mail_server_id, self.mail_server)
 
         confirm_link = common._get_optin_confirm_link(confirm_mail)
         self.assertIn("/newsletter/confirm_subscription", confirm_link)

@@ -38,11 +38,17 @@ class DoubleOptInMailingList(models.Model):
         )
 
         body = self.env["mail.render.mixin"]._replace_local_links(rendered_body)
+        mail_server_id = int(
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("mass_mailing.mail_server_id")
+        )
 
         self.env["mail.mail"].sudo().create(
             {
                 "email_from": self.env.user.email,
                 "email_to": email_to,
+                "mail_server_id": mail_server_id,
                 "subject": subject,
                 "body_html": body,
             }
