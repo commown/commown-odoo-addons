@@ -10,7 +10,7 @@ from .test_common import create_stock_location
 
 def find_wiz_line_by_picking(wizard_form, pick_id):
     records = wizard_form.wizard_line_ids._records
-    return records.index([r for r in records if r["picking_id"] == pick_id][0])
+    return records.index([r for r in records if r["entity"] == pick_id][0])
 
 
 class WizardForcePickingDateTC(BaseLotTC):
@@ -85,9 +85,9 @@ class WizardForcePickingDateTC(BaseLotTC):
             .create({})
         )
 
-    def _set_date_on_wiz_line(self, picking, new_date):
+    def _set_date_on_wiz_line(self, entity, new_date):
         wiz_line = self.wizard.wizard_line_ids.filtered(
-            lambda l: l.picking_id == picking
+            lambda l: l.reference == entity
         ).ensure_one()
 
         wiz_line.new_date = new_date
