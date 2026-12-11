@@ -36,6 +36,12 @@ class DoubleOptInMailingList(models.Model):
             )
         )
 
+    def _get_confirmation_noreply(self):
+        domain = (
+            self.env["ir.config_parameter"].sudo().get_param("mail.catchall.domain")
+        )
+        return f"noreply@{domain}"
+
     @api.model
     def _send_newsletter_confirm_email(self, email_to, subject, msg_body):
         render_ctx = {
@@ -57,6 +63,7 @@ class DoubleOptInMailingList(models.Model):
             {
                 "email_from": self._get_confirmation_email_from(),
                 "email_to": email_to,
+                "reply_to": self._get_confirmation_noreply(),
                 "mail_server_id": mail_server_id,
                 "subject": subject,
                 "body_html": body,
