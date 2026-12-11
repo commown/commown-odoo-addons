@@ -159,6 +159,29 @@ class WizardForcePickingDateTC(BaseLotTC):
         self.assertFalse(self.picking_1.exists())
         self.assertFalse(move_p1.exists())
 
+    def test_wizard_only_pickings(self):
+        "No moves unrelated to pickings (ie. scraps) should be inserted in the wizard"
+        # Create lot scrap
+        task = self.env["project.task"].create(
+            {"name": "Scrap Task", "lot_id": self.lot.id}
+        )
+        scrap_ctx = task.action_scrap_device()["context"]
+        puom = (
+            self.env["product.product"].browse(scrap_ctx["default_product_id"]).uom_id
+        )
+        scrap = (
+            self.env["stock.scrap"]
+            .with_context(**scrap_ctx)
+            .create({"product_uom_id": puom.id})
+        )
+        scrap.action_validate()
+
+        self._generate_force_picking_date_wiz(self.lot)
+        with self.assertRaises(UserError) as exc:
+            self._set_date_on_wiz_line(scrap, self.base_date)
+
+        self.assertIn("picking cannot be edited.", exc.exception.args[0])
+
     def test_wizard_ko_incoherent_history(self):
         # Trying to confirm changes for an incoherent history should raise an error
         self._generate_force_picking_date_wiz(self.lot)

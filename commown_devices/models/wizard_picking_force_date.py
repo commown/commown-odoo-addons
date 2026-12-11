@@ -50,8 +50,16 @@ class ForcePickingDateWizardLine(models.TransientModel):
     @api.depends("picking_id")
     def _compute_is_editable(self):
         for line in self:
+            is_editable = True
+
             all_pick_move_lines = line.picking_id.move_line_ids
-            line.is_editable = len(all_pick_move_lines.lot_id) == 1
+            if len(all_pick_move_lines.lot_id) != 1:
+                is_editable = False
+
+            if line.dest_location.scrap_location:
+                is_editable = False
+
+            line.is_editable = is_editable
 
     current_date = fields.Datetime(
         "Current date", related="move_line_id.date", store=True
