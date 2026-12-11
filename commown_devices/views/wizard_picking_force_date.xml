@@ -21,7 +21,7 @@
                     >
             <field name="is_editable" invisible="1" />
             <field name="is_date_different" invisible="1" />
-            <field name="picking_id" force_save="1" />
+            <field name="reference" widget="reference" />
             <field name="orig_location" />
             <field name="dest_location" />
             <field name="current_date" />

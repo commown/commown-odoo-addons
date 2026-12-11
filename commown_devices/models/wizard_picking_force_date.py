@@ -17,14 +17,49 @@ class ForcePickingDateWizardLine(models.TransientModel):
 
     picking_id = fields.Many2one(related="move_line_id.move_id.picking_id")
 
+    reference = fields.Reference(
+        string="Related transfer",
+        compute="_compute_line_reference",
+        selection="_selection_model",
+    )
+
+    APPLICABLE_MODELS = ["stock.picking", "stock.scrap"]
+
+    @api.model
+    def _selection_model(self):
+        return [
+            (x, _(self.env[x]._description))
+            for x in self.APPLICABLE_MODELS
+            if x in self.env
+        ]
+
+    @api.depends("move_line_id")
+    def _compute_line_reference(self):
+        for line in self:
+            ml = line.move_line_id
+            if line.picking_id:
+                pick_id = line.picking_id.id
+                line.reference = f"stock.picking,{pick_id}"
+            elif ml.move_id.scrapped and ml.move_id.scrap_ids:
+                scrap_id = ml.move_id.scrap_ids.id
+                line.reference = f"stock.scrap,{scrap_id}"
+
     ## Editable fields
     is_editable = fields.Boolean(compute="_compute_is_editable")
 
     @api.depends("picking_id")
     def _compute_is_editable(self):
         for line in self:
+            is_editable = True
+
             all_pick_move_lines = line.picking_id.move_line_ids
-            line.is_editable = len(all_pick_move_lines.lot_id) == 1
+            if len(all_pick_move_lines.lot_id) != 1:
+                is_editable = False
+
+            if line.dest_location.scrap_location:
+                is_editable = False
+
+            line.is_editable = is_editable
 
     current_date = fields.Datetime(
         "Current date", related="move_line_id.date", store=True

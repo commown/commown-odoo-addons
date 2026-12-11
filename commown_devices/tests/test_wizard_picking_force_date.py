@@ -10,7 +10,7 @@ from .test_common import create_stock_location
 
 def find_wiz_line_by_picking(wizard_form, pick_id):
     records = wizard_form.wizard_line_ids._records
-    return records.index([r for r in records if r["picking_id"] == pick_id][0])
+    return records.index([r for r in records if r["entity"] == pick_id][0])
 
 
 class WizardForcePickingDateTC(BaseLotTC):
@@ -85,9 +85,9 @@ class WizardForcePickingDateTC(BaseLotTC):
             .create({})
         )
 
-    def _set_date_on_wiz_line(self, picking, new_date):
+    def _set_date_on_wiz_line(self, entity, new_date):
         wiz_line = self.wizard.wizard_line_ids.filtered(
-            lambda l: l.picking_id == picking
+            lambda l: l.reference == entity
         ).ensure_one()
 
         wiz_line.new_date = new_date
@@ -158,6 +158,29 @@ class WizardForcePickingDateTC(BaseLotTC):
 
         self.assertFalse(self.picking_1.exists())
         self.assertFalse(move_p1.exists())
+
+    def test_wizard_only_pickings(self):
+        "No moves unrelated to pickings (ie. scraps) should be inserted in the wizard"
+        # Create lot scrap
+        task = self.env["project.task"].create(
+            {"name": "Scrap Task", "lot_id": self.lot.id}
+        )
+        scrap_ctx = task.action_scrap_device()["context"]
+        puom = (
+            self.env["product.product"].browse(scrap_ctx["default_product_id"]).uom_id
+        )
+        scrap = (
+            self.env["stock.scrap"]
+            .with_context(**scrap_ctx)
+            .create({"product_uom_id": puom.id})
+        )
+        scrap.action_validate()
+
+        self._generate_force_picking_date_wiz(self.lot)
+        with self.assertRaises(UserError) as exc:
+            self._set_date_on_wiz_line(scrap, self.base_date)
+
+        self.assertIn("picking cannot be edited.", exc.exception.args[0])
 
     def test_wizard_ko_incoherent_history(self):
         # Trying to confirm changes for an incoherent history should raise an error
