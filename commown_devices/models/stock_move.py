@@ -59,9 +59,11 @@ class StockMove(models.Model):
 
         for rec in self:
             lots = rec.mapped("move_line_ids.lot_id")
+            if not lots:
+                continue
 
             contract = rec.contract_id
-            if contract and lots:
+            if contract:
                 if len(lots.mapped("contract_id")) > 1:
                     msg = _("More than one contract on move %s lots")
                     _logger.warning(msg, rec.id)
@@ -102,3 +104,5 @@ class StockMove(models.Model):
                         " id: %(picking_id)s) and contract (id: %(contract_id)s)"
                     )
                     _error(rec, msg)
+            else:
+                lots.write({"contract_id": False})
