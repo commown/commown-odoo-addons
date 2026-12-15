@@ -89,11 +89,6 @@ class StockMove(models.Model):
                         )
                         _error(rec, msg)
 
-                    attrs = {"contract_id": False}
-                    if rec.location_dest_id != self.env.ref(
-                        "commown_devices.stock_location_contract_transfer"
-                    ):
-                        attrs["grade_id"] = False
                     self._unset_lot_contract(
                         lots, rec.contract_id, rec.location_dest_id
                     )
