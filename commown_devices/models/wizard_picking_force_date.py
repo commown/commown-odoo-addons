@@ -142,3 +142,4 @@ class ForcePickingDateWizard(models.TransientModel):
         if lot_quant.location_id != last_line.dest_location:
             lot_quant.location_id = last_line.dest_location
             lot_quant.in_date = last_line.new_date or last_line.current_date
+            last_line.move_line_id.move_id.update_lot_contract()

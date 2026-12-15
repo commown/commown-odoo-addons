@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from odoo.exceptions import UserError
 
 from ..models.common import do_new_transfer, internal_picking
-from .common import BaseLotTC
+from .common import BaseLotTC, DeviceAsAServiceTC
 from .test_common import create_stock_location
 
 
@@ -142,3 +142,63 @@ class WizardForcePickingDateTC(BaseLotTC, WizardForcePickingDateBase):
             self.wizard.execute()
 
         self.assertIn("device history is incoherent", exc.exception.args[0])
+
+
+class WizardForcePickingDateContractTC(DeviceAsAServiceTC, WizardForcePickingDateBase):
+    confirm_sale = False
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.base_date = datetime(year=2026, month=11, day=5)
+
+        cls.lot = cls.adjust_stock(serial="lot")
+        cls.location_for_rent = cls.env["stock.location"].create(
+            {
+                "name": "FP3 devices for rent",
+                "usage": "internal",
+                "partner_id": 1,
+                "location_id": cls.env.ref(
+                    "commown_devices.stock_location_available_for_rent"
+                ).id,
+            }
+        )
+
+        cls._create_and_validate_picking(
+            cls.lot,
+            cls.location_fp3_new,
+            cls.location_for_rent,
+            cls.base_date,
+        )
+
+        cls.so.order_line.product_uom_qty = 1
+        cls.so.action_confirm()
+        cls.contract = cls.env["contract.contract"].of_sale(cls.so)
+
+        cls.picking_contract = cls.contract.send_devices(
+            cls.lot,
+            {},
+            send_lots_from=cls.location_for_rent,
+            date=cls.base_date + timedelta(days=5),
+            do_transfer=True,
+        ).picking_id
+
+    def test_wizard_ok_remove_lot_from_contract(self):
+        """
+        After removing a picking sending a device to a contract, the lot should then
+        be removed from the contract.
+        """
+        self.assertIn(self.lot, self.contract.lot_ids)
+
+        self._generate_force_picking_date_wiz(self.lot)
+        self._set_to_delete_on_wiz_line(self.picking_contract, True)
+        self.wizard.execute()
+
+        lot_quant = self.env["stock.quant"].search(
+            [
+                ("lot_id", "=", self.lot.id),
+                ("quantity", "=", 1.0),
+            ]
+        )
+        self.assertEqual(lot_quant.location_id, self.location_for_rent)
+        self.assertNotIn(self.lot, self.contract.lot_ids)
