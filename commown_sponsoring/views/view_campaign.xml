@@ -14,8 +14,9 @@
     <record model="ir.ui.view" id="view_campaign_search">
         <field name="name">coupon.campaign.search (in commown_sponsoring)</field>
         <field name="model">coupon.campaign</field>
+        <field name="inherit_id" ref="website_sale_coupon.view_campaign_search" />
         <field name="arch" type="xml">
-            <search>
+            <search position="inside">
                 <field name="sponsor_partners" />
                 <filter
                     string="Sponsorship campaigns"
