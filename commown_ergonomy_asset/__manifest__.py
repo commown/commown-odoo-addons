@@ -11,8 +11,5 @@
     "depends": [
         "account_asset_management",
     ],
-    "data": [
-        "views/account_asset.xml",
-    ],
     "installable": True,
 }

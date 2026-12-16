@@ -16,6 +16,7 @@
         "data/account_journal.xml",
         "data/account.xml",
         "security/ir.model.access.csv",
+        "views/account_asset.xml",
         "wizards/account_asset_mass_remove.xml",
     ],
 }
