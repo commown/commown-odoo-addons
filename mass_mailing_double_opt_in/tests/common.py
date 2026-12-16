@@ -27,10 +27,17 @@ class DoubleOptInCommon(TransactionCase):
         )
 
         key = Fernet.generate_key()
-        cls.env["ir.config_parameter"].set_param(
+        config_param = cls.env["ir.config_parameter"]
+
+        config_param.set_param(
             "mass_mailing_double_opt_in.cryptographic_key",
             key.decode("utf-8"),
         )
+
+        cls.mail_server = cls.env["ir.mail_server"].create(
+            {"name": "Dummy server", "smtp_host": "dummy.host"}
+        )
+        config_param.set_param("mass_mailing.mail_server_id", cls.mail_server.id)
 
     def _send_subscription_request(self, email, mail_list=None, user=None):
         if not mail_list:
@@ -41,9 +48,12 @@ class DoubleOptInCommon(TransactionCase):
         res = mail_list.with_user(user).request_newsletter_subscription(email)
         return res
 
-    def assertJsonResultMessage(self, res, expected_code, expected_msg_snippet):
+    def assertJsonResultMessage(
+        self, res, expected_code, expected_msg_snippet, code=None
+    ):
         self.assertEqual(expected_code, res["result"])
         self.assertIn(expected_msg_snippet, res["msg"])
+        self.assertEqual(code, res.get("code", None))
 
 
 class DoubleOptInControllerCommon(DoubleOptInCommon, HttpCase):
