@@ -1,0 +1,28 @@
+<odoo>
+
+    <record id="view_force_picking_date_wizard_new_assign" model="ir.ui.view">
+        <field name="name">force.picking.date.wizard.new.assigns</field>
+        <field name="model">force.picking.date.wizard</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Picking Date Editing Result">
+                <field name="concerned_lot" invisible="1" />
+                <div>
+                    The location of the device has been changed,
+                    which may have created new device assignment for customers.
+                    <br />
+                    Please check the device assignments' histories beneath, and edit them accordingly.
+                </div>
+                <footer>
+                        <button
+                        string="See device assignments"
+                        name="view_lot_assignments"
+                        type="object"
+                        class="btn btn-secondary oe_inline"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
