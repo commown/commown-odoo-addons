@@ -53,7 +53,9 @@ class DoubleOptInTC(common.DoubleOptInCommon):
 
     def test_subscription_request_nok_invalid_email(self):
         res = self._send_subscription_request("invalid")
-        self.assertJsonResultMessage(res, "NOK", "email address is invalid")
+        self.assertJsonResultMessage(
+            res, "NOK", "email address is invalid", code="email"
+        )
 
     def test_subscription_request_nok_invalid_list(self):
         invalid_mail_list = self.env["mailing.list"].browse(-1)
