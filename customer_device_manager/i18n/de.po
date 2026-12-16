@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 12.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-22 15:49+0000\n"
+"POT-Creation-Date: 2026-12-16 09:34+0000\n"
 "PO-Revision-Date: 2025-12-22 17:54+0100\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
@@ -18,9 +18,15 @@ msgstr ""
 
 #. module: customer_device_manager
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_kanban
+msgid "<i class=\"fa fa-building\" title=\"Company\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: customer_device_manager
+#: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_kanban
 msgid ""
 "<i class=\"fa fa-file-contract\" title=\"Contract\" aria-hidden=\"true\"/>"
-msgstr "<i class=\"fa fa-file-contract\" title=\"Vertrag\" aria-hidden=\"true\"/>"
+msgstr ""
+"<i class=\"fa fa-file-contract\" title=\"Vertrag\" aria-hidden=\"true\"/>"
 
 #. module: customer_device_manager
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_kanban
@@ -59,6 +65,11 @@ msgstr "Bei Commown"
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_search
 msgid "At Customer"
 msgstr "Beim Kunden"
+
+#. module: customer_device_manager
+#: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__commercial_partner_id
+msgid "Commercial Entity"
+msgstr "Gewerbliche Einheit"
 
 #. module: customer_device_manager
 #: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__contract_name
@@ -176,6 +187,11 @@ msgstr "Zuletzt aktualisiert am"
 #: model:ir.model,name:customer_device_manager.model_stock_lot
 msgid "Lot/Serial"
 msgstr "Los/Serie"
+
+#. module: customer_device_manager
+#: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__partner_name
+msgid "Name"
+msgstr "Name"
 
 #. module: customer_device_manager
 #: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__assignment_notes
