@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: server-tools (9.0)\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-22 15:46+0000\n"
+"POT-Creation-Date: 2026-12-16 14:23+0000\n"
 "PO-Revision-Date: 2020-05-15 00:19+0000\n"
 "Last-Translator: Peter Schubert <psc@saco.info>\n"
 "Language-Team: German (http://www.transifex.com/oca/OCA-server-tools-9-0/"
@@ -73,6 +73,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:commown_cooperative_campaign.wizard_late_optin_form
 #, python-format
 msgid "Cooperative campaign late optin"
+msgstr ""
+
+#. module: commown_cooperative_campaign
+#: model_terms:ir.ui.view,arch_db:commown_cooperative_campaign.view_campaign_search
+msgid "Cooperative campaigns"
 msgstr ""
 
 #. module: commown_cooperative_campaign

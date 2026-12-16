@@ -78,6 +78,18 @@
       </field>
     </record>
 
+    <record model="ir.ui.view" id="view_campaign_search">
+        <field name="name">coupon.campaign.search</field>
+        <field name="model">coupon.campaign</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="description" />
+                <field name="seller_id" />
+            </search>
+        </field>
+    </record>
+
     <record id="coupon_coupon_form" model="ir.ui.view">
       <field name="name">Coupon</field>
       <field name="model">coupon.coupon</field>
