@@ -1,7 +1,9 @@
+from datetime import datetime
+
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
-from ..models.common import internal_picking
+from ..models.common import do_new_transfer, internal_picking
 from .common import create_lot_and_quant
 
 
@@ -128,4 +130,26 @@ class StockMoveTC(TransactionCase):
         loc_to_check = self.env.ref("commown_devices.stock_location_devices_to_check")
         self.contract.receive_devices(self.lot1, {}, loc_to_check, do_transfer=True)
         self.assertFalse(self.lot1.grade_id)
+        self.assertFalse(self.lot1.contract_id)
+
+    def test_update_lot_contract_move_without_contract(self):
+        """
+        Calling lot contract update on move w/out contract should set it to False.
+        This is useful for cases of move corrections, when deleting a move to a contract loc.
+        """
+        stock_location_2 = self.stock_location.copy({"name": "Test Loc 2"})
+        move_internal = internal_picking(
+            self.lot1,
+            {},
+            None,
+            self.stock_location,
+            stock_location_2,
+            False,
+        )
+        do_new_transfer(move_internal.mapped("picking_id"), datetime.now())
+
+        self.contract.send_devices(self.lot1, {}, do_transfer=True)
+        self.assertEqual(self.lot1.contract_id, self.contract)
+
+        move_internal.update_lot_contract()
         self.assertFalse(self.lot1.contract_id)

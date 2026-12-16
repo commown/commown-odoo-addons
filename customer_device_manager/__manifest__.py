@@ -25,6 +25,7 @@
         "data/ir_ui_menu.xml",
         "views/device_assignment.xml",
         "views/portal_templates.xml",
+        "wizards/wizard_picking_force_date.xml",
     ],
     "installable": True,
 }

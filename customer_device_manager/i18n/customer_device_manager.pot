@@ -4,16 +4,21 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 16.0-20260327\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-22 15:49+0000\n"
-"PO-Revision-Date: 2025-12-22 15:49+0000\n"
+"POT-Creation-Date: 2026-12-16 09:34+0000\n"
+"PO-Revision-Date: 2026-12-16 09:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: customer_device_manager
+#: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_kanban
+msgid "<i class=\"fa fa-building\" title=\"Company\" aria-hidden=\"true\"/>"
+msgstr ""
 
 #. module: customer_device_manager
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_kanban
@@ -56,6 +61,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_history_search
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_search
 msgid "At Customer"
+msgstr ""
+
+#. module: customer_device_manager
+#: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__commercial_partner_id
+msgid "Commercial Entity"
 msgstr ""
 
 #. module: customer_device_manager
@@ -176,6 +186,11 @@ msgid "Lot/Serial"
 msgstr ""
 
 #. module: customer_device_manager
+#: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__partner_name
+msgid "Name"
+msgstr ""
+
+#. module: customer_device_manager
 #: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__assignment_notes
 msgid "Notes"
 msgstr ""
@@ -183,6 +198,14 @@ msgstr ""
 #. module: customer_device_manager
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_form
 msgid "Partner at date"
+msgstr ""
+
+#. module: customer_device_manager
+#. odoo-python
+#: code:addons/customer_device_manager/wizards/wizard_picking_force_date.py:0
+#: model_terms:ir.ui.view,arch_db:customer_device_manager.view_force_picking_date_wizard_new_assign
+#, python-format
+msgid "Picking Date Editing Result"
 msgstr ""
 
 #. module: customer_device_manager
@@ -207,6 +230,11 @@ msgid "Search Device Assignments"
 msgstr ""
 
 #. module: customer_device_manager
+#: model_terms:ir.ui.view,arch_db:customer_device_manager.view_force_picking_date_wizard_new_assign
+msgid "See device assignments"
+msgstr ""
+
+#. module: customer_device_manager
 #: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment__device_name
 #: model:ir.model.fields,field_description:customer_device_manager.field_customer_device_manager_device_assignment_history__assignment_id
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_history_search
@@ -225,6 +253,15 @@ msgid "Store the partner an assignment had at one given date"
 msgstr ""
 
 #. module: customer_device_manager
+#: model_terms:ir.ui.view,arch_db:customer_device_manager.view_force_picking_date_wizard_new_assign
+msgid ""
+"The location of the device has been changed,\n"
+"                    which may have created new device assignment for customers.\n"
+"                    <br/>\n"
+"                    Please check the device assignments' histories beneath, and edit them accordingly."
+msgstr ""
+
+#. module: customer_device_manager
 #: model:ir.model.fields,help:customer_device_manager.field_customer_device_manager_device_assignment__device_name
 msgid "Unique Lot/Serial Number"
 msgstr ""
@@ -235,4 +272,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_history_search
 #: model_terms:ir.ui.view,arch_db:customer_device_manager.view_device_assignment_search
 msgid "User"
+msgstr ""
+
+#. module: customer_device_manager
+#: model:ir.model,name:customer_device_manager.model_force_picking_date_wizard
+msgid "force.picking.date.wizard"
 msgstr ""
