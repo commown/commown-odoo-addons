@@ -86,6 +86,7 @@ class DoubleOptInMailingList(models.Model):
             return {
                 "result": "NOK",
                 "msg": _("The provided email address is invalid."),
+                "code": "email",
             }
 
         # Checking existing contacts on the list

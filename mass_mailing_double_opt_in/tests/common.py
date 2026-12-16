@@ -48,9 +48,12 @@ class DoubleOptInCommon(TransactionCase):
         res = mail_list.with_user(user).request_newsletter_subscription(email)
         return res
 
-    def assertJsonResultMessage(self, res, expected_code, expected_msg_snippet):
+    def assertJsonResultMessage(
+        self, res, expected_code, expected_msg_snippet, code=None
+    ):
         self.assertEqual(expected_code, res["result"])
         self.assertIn(expected_msg_snippet, res["msg"])
+        self.assertEqual(code, res.get("code", None))
 
 
 class DoubleOptInControllerCommon(DoubleOptInCommon, HttpCase):
