@@ -67,7 +67,7 @@ class Contract(models.Model):
         result = {fv.feature_id.name: fv.typed_value() for fv in feature_values}
 
         # Post install scripts:
-        result["post_install_script"] = [
+        result["post_install_scripts"] = [
             {
                 "git_clone_url": script.git_clone_url,
                 "git_branch_name": script.git_branch_name,

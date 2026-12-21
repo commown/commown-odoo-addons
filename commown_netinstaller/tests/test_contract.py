@@ -59,7 +59,7 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
             {
                 "RAM": 8,
                 "MODEL": "NV4XMB,ME,MZ",
-                "post_install_script": [
+                "post_install_scripts": [
                     {
                         "git_clone_url": "https://gitlab.com/commown/grantees/install",
                         "git_branch_name": "main",
@@ -84,7 +84,7 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
             {
                 "RAM": 8,
                 "MODEL": "NV4XMB,ME,MZ",
-                "post_install_script": [
+                "post_install_scripts": [
                     {
                         "git_clone_url": "https://git.commown.coop/myscript",
                         "git_branch_name": "main",
