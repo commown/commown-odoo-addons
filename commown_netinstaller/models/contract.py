@@ -69,6 +69,7 @@ class Contract(models.Model):
         # Post install scripts:
         result["post_install_scripts"] = [
             {
+                "fetch_method": "git",
                 "git_clone_url": script.git_clone_url,
                 "git_branch_name": script.git_branch_name,
                 "cmd": script.cmd,

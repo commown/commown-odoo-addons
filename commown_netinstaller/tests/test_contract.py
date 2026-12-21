@@ -61,6 +61,7 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
                 "MODEL": "NV4XMB,ME,MZ",
                 "post_install_scripts": [
                     {
+                        "fetch_method": "git",
                         "git_clone_url": "https://gitlab.com/commown/grantees/install",
                         "git_branch_name": "main",
                         "cmd": "./commownScript.sh -u",
@@ -86,6 +87,7 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
                 "MODEL": "NV4XMB,ME,MZ",
                 "post_install_scripts": [
                     {
+                        "fetch_method": "git",
                         "git_clone_url": "https://git.commown.coop/myscript",
                         "git_branch_name": "main",
                         "cmd": "./launch.sh",
