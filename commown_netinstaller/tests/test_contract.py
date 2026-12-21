@@ -167,5 +167,9 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
         partner.netinstaller_encryption_master_key_url = "https://key.priv/mykey"
         self.assertEqual(
             self.specs_as_netinstaller_user().get("encryption"),
-            {"method": "luks", "master_key_url": "https://key.priv/mykey"},
+            {
+                "method": "luks",
+                "master_key_url": "https://key.priv/mykey",
+                "master_key_fetch_method": "passbolt",
+            },
         )

@@ -83,6 +83,11 @@ class Contract(models.Model):
             result["encryption"] = {"method": partner.netinstaller_encryption_method}
             master_key_url = partner.netinstaller_encryption_master_key_url
             if master_key_url:
-                result["encryption"]["master_key_url"] = master_key_url
+                result["encryption"].update(
+                    {
+                        "master_key_url": master_key_url,
+                        "master_key_fetch_method": "passbolt",
+                    }
+                )
 
         return result
