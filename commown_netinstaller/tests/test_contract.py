@@ -18,10 +18,6 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
         # Check test prerequisite
         assert cls.env.ref("base.group_user") not in cls.netinstaller_user.groups_id
 
-        # Unpublish the product to check the read permissions at the same time
-        product = cls.contract.get_main_rental_line().sale_order_line_id.product_id
-        product.product_tmpl_id.website_published = False
-
     def test_contract_without_main_rental_line(self):
         "Older contracts without a main rental line shouldn't crash upon accessing them"
         contract = self.env["contract.contract"].create(
@@ -49,9 +45,11 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
             (self.lref("ram-16") | self.lref("nv")),
         )
 
-    def specs_as_netinstaller_user(self):
+    def specs_as_netinstaller_user(self, date=None):
         "Get contract specs as a user who is in the netinstaller user group"
-        return self.contract.with_user(self.netinstaller_user).netinstaller_specs()
+        return self.contract.with_user(self.netinstaller_user).netinstaller_specs(
+            date=date
+        )
 
     def test_contract_netinstaller_specs_default(self):
         self.assertEqual(
@@ -107,10 +105,10 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
         )
 
         date_before = self.contract.date_start + timedelta(days=14)
-        self.assertEqual(self.contract.netinstaller_specs(date_before)["RAM"], 8)
+        self.assertEqual(self.specs_as_netinstaller_user(date_before)["RAM"], 8)
 
         date_after = self.contract.date_start + timedelta(days=15)
-        self.assertEqual(self.contract.netinstaller_specs(date_after)["RAM"], 16)
+        self.assertEqual(self.specs_as_netinstaller_user(date_after)["RAM"], 16)
 
     def test_compute_consolidated_feature_values_through_changes_edition(self):
         """When editing feature changes from contract form, the

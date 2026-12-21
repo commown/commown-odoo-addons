@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 
 class Contract(models.Model):
@@ -63,7 +64,12 @@ class Contract(models.Model):
     def netinstaller_specs(self, date=None):
         self.ensure_one()
 
-        feature_values = self._netinstaller_feature_values(date)
+        if not self.env.user.has_group("commown_netinstaller.group_netinstaller_user"):
+            raise AccessError(
+                _("You are not allowed to call the netinstaller specs controller.")
+            )
+
+        feature_values = self.sudo()._netinstaller_feature_values(date)
         result = {fv.feature_id.name: fv.typed_value() for fv in feature_values}
 
         # Post install scripts:
@@ -74,11 +80,11 @@ class Contract(models.Model):
                 "git_branch_name": script.git_branch_name,
                 "cmd": script.cmd,
             }
-            for script in self.partner_id.netinstaller_post_install_scripts()
+            for script in self.sudo().partner_id.netinstaller_post_install_scripts()
         ]
 
         # Encryption:
-        partner = self.commercial_partner_id
+        partner = self.sudo().commercial_partner_id
         if partner.netinstaller_encryption_method:
             result["encryption"] = {"method": partner.netinstaller_encryption_method}
             master_key_url = partner.netinstaller_encryption_master_key_url
