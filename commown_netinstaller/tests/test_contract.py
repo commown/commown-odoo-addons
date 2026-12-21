@@ -1,6 +1,9 @@
 from datetime import timedelta
 
+from odoo_test_helper import FakeModelLoader
+
 from odoo import Command
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form
 
 from .common import NetinstallerContractBasedTC
@@ -12,11 +15,28 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+
+        # Load custom project task model
+        cls.loader = FakeModelLoader(cls.env, cls.__module__)
+        cls.loader.backup_registry()
+        from .project_task_test_model import TestProjectTask
+
+        cls.loader.update_registry((TestProjectTask,))
+
         cls.netinstaller_user = cls.env.ref("base.demo_user0")
         cls.netinstaller_user.groups_id |= cls.lref("group_netinstaller_user")
 
         # Check test prerequisite
         assert cls.env.ref("base.group_user") not in cls.netinstaller_user.groups_id
+
+        cls.preparation_task = cls.env["project.task"].create(
+            {"name": "Preparation: myserial", "contract_id": cls.contract.id}
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.loader.restore_registry()
+        return super().tearDownClass()
 
     def test_contract_without_main_rental_line(self):
         "Older contracts without a main rental line shouldn't crash upon accessing them"
@@ -47,9 +67,8 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
 
     def specs_as_netinstaller_user(self, date=None):
         "Get contract specs as a user who is in the netinstaller user group"
-        return self.contract.with_user(self.netinstaller_user).netinstaller_specs(
-            date=date
-        )
+        contract_model = self.env["contract.contract"].with_user(self.netinstaller_user)
+        return contract_model.netinstaller_specs("myserial", date=date)
 
     def test_contract_netinstaller_specs_default(self):
         self.assertEqual(
@@ -66,6 +85,26 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
                     }
                 ],
             },
+        )
+
+    def test_contract_netinstaller_specs_no_preparation_entity(self):
+        self.preparation_task.name = "dummy name"
+        with self.assertRaises(UserError) as err:
+            self.specs_as_netinstaller_user()
+        self.assertEqual(
+            "Netinstaller domain [('name', '=', 'Preparation: myserial')] returned 0 entities",
+            str(err.exception),
+        )
+
+    def test_contract_netinstaller_specs_access_error(self):
+        self.netinstaller_user.groups_id -= self.env.ref(
+            "commown_netinstaller.group_netinstaller_user"
+        )
+        with self.assertRaises(AccessError) as err:
+            self.specs_as_netinstaller_user()
+        self.assertEqual(
+            "You are not allowed to call the netinstaller specs controller.",
+            str(err.exception),
         )
 
     def test_contract_netinstaller_specs_custom_script(self):

@@ -16,6 +16,7 @@
         "security/groups.xml",
         "security/ir.model.access.csv",
         "data/netinstaller_post_install_script.xml",
+        "data/ir_config_parameter.xml",
         "views/contract.xml",
         "views/netinstaller_feature.xml",
         "views/netinstaller_feature_value.xml",
