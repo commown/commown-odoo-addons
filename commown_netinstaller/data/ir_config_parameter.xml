@@ -1,0 +1,13 @@
+<odoo noupdate="1">
+
+    <record id="preparation_domain" model="ir.config_parameter">
+      <field name="key">commown_netinstaller.preparation_model</field>
+      <field name="value">project.task</field>
+    </record>
+
+    <record id="import_duration_days" model="ir.config_parameter">
+      <field name="key">commown_netinstaller.preparation_domain</field>
+      <field name="value">[("name", "=", "Preparation: " + serial)]</field>
+    </record>
+
+</odoo>
