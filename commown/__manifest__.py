@@ -21,7 +21,7 @@
         "commown_discuss",
         "commown_shipping",
         "commown_shipping_crm_contract_delivery_mail",
-        "commown_ergonomy_asset",
+        "commown_assets_ergonomy",
         "commown_investment_sale",
         "commown_lead_risk_analysis",
         "commown_mass_reconcile",
