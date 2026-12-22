@@ -5,13 +5,14 @@ from odoo.addons.product_rental.tests.common import RentalSaleOrderTC
 
 @tagged("-at_install", "post_install")
 class SaleOrderTC(RentalSaleOrderTC):
-    def setUp(self):
-        super().setUp()
-        partner = self.env.ref("base.partner_demo_portal")
-        self.user = partner.user_ids
-        self.so = self.create_sale_order(partner)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        partner = cls.env.ref("base.partner_demo_portal")
+        cls.user = partner.user_ids
+        cls.so = cls.create_sale_order(partner)
 
-        equity = self.env["product.product"].create(
+        equity = cls.env["product.product"].create(
             {
                 "name": "Investment test product",
                 "is_equity": True,
@@ -19,7 +20,7 @@ class SaleOrderTC(RentalSaleOrderTC):
                 "list_price": 60.0,
             }
         )
-        self.so.update({"order_line": [self._oline(equity)]})
+        cls.so.update({"order_line": [cls._oline(equity)]})
 
     def test_investment_followup_card_creation(self):
         project = self.env.ref("commown_investment_sale.investment_followup_project")
