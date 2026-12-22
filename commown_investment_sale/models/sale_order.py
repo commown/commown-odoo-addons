@@ -1,12 +1,16 @@
 import html
 
-from odoo import Command, _, models
+from odoo import SUPERUSER_ID, Command, _, models
 
 
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
     def _create_investment_followup_task(self):
+        if self.env.su:
+            # Based on sale.order._send_order_confirmation_email
+            self = self.with_user(SUPERUSER_ID)
+
         product_tmpl_ids = (
             self.env["product.template"]
             .search([("is_equity", "=", True), ("equity_type", "=", "invest")])
