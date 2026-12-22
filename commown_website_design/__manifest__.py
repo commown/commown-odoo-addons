@@ -17,6 +17,7 @@
     ],
     "data": [
         "data/website_rewrite.xml",
+        "views/website_model.xml",
         "views/website_templates.xml",
     ],
 }
