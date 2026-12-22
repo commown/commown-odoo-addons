@@ -81,7 +81,7 @@ class Contract(models.Model):
         """
 
         preparation_entity = self._netinstaller_preparation_entity(serial)
-        return preparation_entity.contract_id._netinstaller_specs(date=date)
+        return preparation_entity.netinstaller_contract()._netinstaller_specs(date=date)
 
     @api.model
     def _netinstaller_preparation_entity(self, serial):
