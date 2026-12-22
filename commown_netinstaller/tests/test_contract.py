@@ -1,5 +1,8 @@
+import json
+from base64 import b64decode
 from datetime import timedelta
 
+from freezegun import freeze_time
 from odoo_test_helper import FakeModelLoader
 
 from odoo import Command
@@ -30,7 +33,12 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
         assert cls.env.ref("base.group_user") not in cls.netinstaller_user.groups_id
 
         cls.preparation_task = cls.env["project.task"].create(
-            {"name": "Preparation: myserial", "contract_id": cls.contract.id}
+            {
+                "name": "Preparation: myserial",
+                "contract_id": cls.contract.id,
+                "project_id": cls.env.ref("project.project_project_1").id,
+                "stage_id": cls.env.ref("project.project_stage_0").id,
+            }
         )
 
     @classmethod
@@ -210,3 +218,49 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
                 "master_key_fetch_method": "passbolt",
             },
         )
+
+    def results_as_netinstaller_user(self):
+        contract_model = self.env["contract.contract"].with_user(self.netinstaller_user)
+        return contract_model.netinstaller_results("myserial", {"done": True})
+
+    def _task_attachments(self):
+        self.preparation_task._compute_attachment_ids()
+        return self.preparation_task.attachment_ids
+
+    def test_netinstaller_results_ok(self):
+        self.netinstaller_user.partner_id.tz = "Europe/Paris"
+
+        before_attachments = self._task_attachments()
+        with freeze_time("2026-12-22 14:00:00"):
+            self.results_as_netinstaller_user()
+        new_attachments = self._task_attachments() - before_attachments
+
+        self.assertEqual(len(new_attachments), 1)
+        self.assertEqual(new_attachments.mimetype, "application/json")
+        self.assertEqual(json.loads(b64decode(new_attachments.datas)), {"done": True})
+        self.assertEqual(
+            new_attachments.name, "netinstaller_report_2026-12-22_15:00.json"
+        )
+        self.assertEqual(
+            self.preparation_task.stage_id, self.env.ref("project.project_stage_1")
+        )
+
+    def test_netinstaller_results_access_error(self):
+        self.netinstaller_user.groups_id -= self.env.ref(
+            "commown_netinstaller.group_netinstaller_user"
+        )
+        with self.assertRaises(AccessError) as err:
+            self.results_as_netinstaller_user()
+        self.assertEqual(
+            "You are not allowed to call the netinstaller results controller.",
+            str(err.exception),
+        )
+
+    def test_netinstaller_results_no_current_stage(self):
+        self.preparation_task.stage_id = False
+
+        before_attachments = self._task_attachments()
+        self.results_as_netinstaller_user()
+        self.assertTrue(self._task_attachments() - before_attachments)
+
+        self.assertFalse(self.preparation_task.stage_id)

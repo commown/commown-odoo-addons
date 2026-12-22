@@ -1,4 +1,7 @@
+import json
 import logging
+from base64 import b64encode
+from datetime import datetime
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -157,3 +160,29 @@ class Contract(models.Model):
                 )
 
         return result
+
+    @api.model
+    def netinstaller_results(self, serial, results):
+        if not self.env.user.has_group("commown_netinstaller.group_netinstaller_user"):
+            raise AccessError(
+                _("You are not allowed to call the netinstaller results controller.")
+            )
+
+        preparation_entity = self._netinstaller_preparation_entity(serial)
+        content = json.dumps(results, indent=2)
+        now = fields.Datetime.context_timestamp(preparation_entity, datetime.utcnow())
+        time_format = "%Y-%m-%d_%H:%M"
+
+        self.env["ir.attachment"].sudo().create(
+            {
+                "datas": b64encode(bytes(content, "utf-8")).decode("ascii"),
+                "res_model": preparation_entity._name,
+                "res_id": preparation_entity.id,
+                "name": f"netinstaller_report_{now.strftime(time_format)}.json",
+            }
+        )
+
+        if meth := getattr(
+            preparation_entity.sudo(), "netinstaller_post_results", None
+        ):  # pragma: no branch
+            meth()
