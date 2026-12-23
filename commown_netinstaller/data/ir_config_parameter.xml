@@ -7,7 +7,7 @@
 
     <record id="import_duration_days" model="ir.config_parameter">
       <field name="key">commown_netinstaller.preparation_domain</field>
-      <field name="value">[("name", "=", "Preparation: " + serial)]</field>
+      <field name="value">[("name", "like", "Preparation: " + serial)]</field>
     </record>
 
 </odoo>

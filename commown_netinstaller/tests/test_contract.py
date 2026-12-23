@@ -3,7 +3,6 @@ from base64 import b64decode
 from datetime import timedelta
 
 from freezegun import freeze_time
-from odoo_test_helper import FakeModelLoader
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
@@ -19,32 +18,11 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
     def setUpClass(cls):
         super().setUpClass()
 
-        # Load custom project task model
-        cls.loader = FakeModelLoader(cls.env, cls.__module__)
-        cls.loader.backup_registry()
-        from .project_task_test_model import TestProjectTask
-
-        cls.loader.update_registry((TestProjectTask,))
-
         cls.netinstaller_user = cls.env.ref("base.demo_user0")
         cls.netinstaller_user.groups_id |= cls.lref("group_netinstaller_user")
 
         # Check test prerequisite
         assert cls.env.ref("base.group_user") not in cls.netinstaller_user.groups_id
-
-        cls.preparation_task = cls.env["project.task"].create(
-            {
-                "name": "Preparation: myserial",
-                "contract_id": cls.contract.id,
-                "project_id": cls.env.ref("project.project_project_1").id,
-                "stage_id": cls.env.ref("project.project_stage_0").id,
-            }
-        )
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.loader.restore_registry()
-        return super().tearDownClass()
 
     def test_contract_without_main_rental_line(self):
         "Older contracts without a main rental line shouldn't crash upon accessing them"
@@ -100,7 +78,7 @@ class NetinstallerContractTC(NetinstallerContractBasedTC):
         with self.assertRaises(UserError) as err:
             self.specs_as_netinstaller_user()
         self.assertEqual(
-            "Netinstaller domain [('name', '=', 'Preparation: myserial')] returned 0 entities",
+            "Netinstaller domain [('name', 'like', 'Preparation: myserial')] returned 0 entities",
             str(err.exception),
         )
 

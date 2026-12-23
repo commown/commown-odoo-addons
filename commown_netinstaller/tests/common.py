@@ -30,6 +30,7 @@ class NetinstallerContractBasedTC(RentalSaleOrderTC, NetinstallMixin):
         )
         cls.service_product = cls.service_tmpl.product_variant_ids[0]
 
+        cls.env.ref("sale.seq_sale_order").prefix = "SO"
         cls.so = cls.env["sale.order"].create(
             {
                 "partner_id": cls.partner.id,
@@ -40,3 +41,11 @@ class NetinstallerContractBasedTC(RentalSaleOrderTC, NetinstallMixin):
         )
         cls.so.action_confirm()
         cls.contract = cls.env["contract.contract"].of_sale(cls.so)
+
+        cls.preparation_task = cls.env["project.task"].create(
+            {
+                "name": "[%s] Preparation: myserial" % cls.contract.name,
+                "project_id": cls.env.ref("project.project_project_1").id,
+                "stage_id": cls.env.ref("project.project_stage_0").id,
+            }
+        )
