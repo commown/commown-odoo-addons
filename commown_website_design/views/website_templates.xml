@@ -78,4 +78,19 @@
     <field name="active">False</field>
   </record>
 
+  <template id="hotline_header" inherit_id="website.template_header_slogan">
+    <xpath expr="//t[@t-call='portal.placeholder_user_sign_in']" position="before">
+      <li
+                t-if="website.publish_hotline_number and env.lang != 'de_DE'"
+                class="d-none d-lg-block"
+                id="hotline_header_item"
+            >
+        <!-- Hidden on mobiles/tablets due to cumbersome design with the current header -->
+        <b>Have a commercial query ?</b>
+        <p class="fs-5" t-out="website.hotline_number" />
+        <p>Mon-Fri from 9am to 5pm</p>
+      </li>
+    </xpath>
+  </template>
+
 </odoo>
