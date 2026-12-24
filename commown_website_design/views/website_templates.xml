@@ -81,7 +81,7 @@
   <template id="hotline_header" inherit_id="website.template_header_slogan">
     <xpath expr="//t[@t-call='portal.placeholder_user_sign_in']" position="before">
       <li
-                t-if="website.publish_hotline_number"
+                t-if="website.publish_hotline_number and env.lang != 'de_DE'"
                 class="d-none d-lg-block"
                 id="hotline_header_item"
             >
